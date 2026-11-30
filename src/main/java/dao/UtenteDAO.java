@@ -20,15 +20,15 @@ public class UtenteDAO {
 
                 if (rs.next() && HashPassword.verifyPassword(plainPassword, rs.getString("password"))) {
 
-                    return new Utente(
-                            rs.getInt("id_cliente"),
-                            rs.getString("username"),
-                            rs.getString("email"),
-                            rs.getString("nome"),
-                            rs.getString("cognome"),
-                            rs.getDate("data_di_nascita"),
-                            rs.getInt("ruolo") // 0 per utente, 1 per admin
-                    );
+                     Utente u =new Utente();
+                     u.setId_cliente(rs.getInt("id_cliente"));
+                     u.setUsername(rs.getString("username"));       
+                     u.setEmail(rs.getString("email"));       
+                     u.setNome(rs.getString("nome"));       
+                     u.setCognome(rs.getString("cognome"));       
+                     u.setData_di_nascita(rs.getDate("data_di_nascita"));       
+                     u.setRuolo(rs.getInt("ruolo"));// 0 per utente, 1 per admin
+                            return u;
                 }
             }
         }

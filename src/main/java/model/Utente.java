@@ -1,6 +1,7 @@
 package model;
 
-import java.util.Date;
+import java.sql.Date;
+
 
 public class Utente {
     private int id_cliente;
@@ -12,7 +13,8 @@ public class Utente {
     private Date data_di_nascita;
     private int ruolo;
 
-    public Utente(int idCliente, String username, String email, String nome, String cognome, java.sql.Date dataDiNascita, int ruolo) {
+    public Utente() {
+    	
 
     }
 

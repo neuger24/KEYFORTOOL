@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.sql.Date;
 
 
 @WebServlet("/RegistrazioneServlet")
@@ -54,24 +55,46 @@ public class RegistrazioneServlet extends HttpServlet {
         }
 
         try {
-            UtenteDAO dao = new UtenteDAO();
+            	UtenteDAO dao = new UtenteDAO();
 
-            // Controllo se l'email esiste già
+            	// Controllo se l'email esiste già-
+            	if (dao.emailEsistente(email)) {
+                    request.setAttribute("erroreRegistrazione", "Questa email è già registrata. Prova ad accedere.");
+                    request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+                    return;
+            	}
            
 
-            // Hash della password-
-            String hashedPassword = HashPassword.hashPassword(password);
+            	// Hash della password-
+            	String hashedPassword = HashPassword.hashPassword(password);
+            	
 
-            // Creazione dell'utente
+            	// Creazione dell'utente-
+            	Date data = Date.valueOf(dataDiNascita);
+            	
+            	Utente u = new Utente();
+            	u.setUsername(username);
+            	u.setEmail(email);
+            	u.setPassword(hashedPassword);
+            	u.setNome(nome);
+            	u.setCognome(cognome);
+            	u.setData_di_nascita(data);
+            	
             
 
-            // Inserimento in DB
+            	// Inserimento in DB
+            	
+            	boolean salvaUtente = dao.salvaUtente(u);
             
 
-            // Registrazione avvenuta, redirect a login con messaggio
-            request.setAttribute("success", "Registrazione avvenuta con successo. Accedi ora!");
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
-
+            	// Registrazione avvenuta, redirect a login con messaggio
+            	if (salvaUtente) {
+                    request.setAttribute("messaggioSuccesso", "Nuovo account creato! Effettua il login per iniziare.");
+                    request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
+                } else {
+                    request.setAttribute("erroreRegistrazione", "Errore nel salvataggio dei dati. Riprova.");
+                    request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+                }
         } catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("error", "Errore del server. Riprova più tardi.");
