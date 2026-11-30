@@ -1,0 +1,93 @@
+package control;
+
+import model.Utente;
+import dao.UtenteDAO;
+import util.HashPassword;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+
+
+@WebServlet("/RegistrazioneServlet")
+public class RegistrazioneServlet extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // Recupero dei parametri dalla form-
+		String username = request.getParameter("username").trim();
+		String email = request.getParameter("email").trim();
+        String nome = request.getParameter("nome").trim();
+        String cognome = request.getParameter("cognome").trim();
+		String dataDiNascita = request.getParameter("data_di_nascita").trim();
+        String password = request.getParameter("password").trim();
+        String confirmPassword = request.getParameter("confirmPassword").trim();
+        String terms = request.getParameter("terms");
+
+        // Validazione lato server-
+        if (nome.isEmpty() || cognome.isEmpty() || email.isEmpty() ||
+            password.isEmpty() || confirmPassword.isEmpty() || username.isEmpty() || dataDiNascita.isEmpty() ||
+			terms == null) {
+            request.setAttribute("error", "Compila tutti i campi richiesti e accetta i termini.");
+            request.getRequestDispatcher("/registrazione.jsp").forward(request, response);
+            return;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            request.setAttribute("error", "Le password non coincidono.");
+            request.getRequestDispatcher("/registrazione.jsp").forward(request, response);
+            return;
+        }
+
+        if (password.length() < 8) {
+            request.setAttribute("error", "La password deve essere di almeno 8 caratteri.");
+            request.getRequestDispatcher("/registrazione.jsp").forward(request, response);
+            return;
+        }
+
+        try {
+            UtenteDAO dao = new UtenteDAO();
+
+            // Controllo se l'email esiste già
+           
+
+            // Hash della password-
+            String hashedPassword = HashPassword.hashPassword(password);
+
+            // Creazione dell'utente
+            
+
+            // Inserimento in DB
+            
+
+            // Registrazione avvenuta, redirect a login con messaggio
+            request.setAttribute("success", "Registrazione avvenuta con successo. Accedi ora!");
+            request.getRequestDispatcher("/login.jsp").forward(request, response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            request.setAttribute("error", "Errore del server. Riprova più tardi.");
+            request.getRequestDispatcher("/registrazione.jsp").forward(request, response);
+        }
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        // Se l'utente è già loggato, redirect alla home
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute("utente") != null) {
+            response.sendRedirect(request.getContextPath() + "/index.jsp");
+        } else {
+            request.getRequestDispatcher("/registrazione.jsp").forward(request, response);
+        }
+    }
+}
