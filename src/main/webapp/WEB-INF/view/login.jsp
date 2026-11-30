@@ -9,18 +9,8 @@
     <script src="${pageContext.request.contextPath}/scripts/login.js" defer></script>
 </head>
 <body>
-    <header>
-        <div class="brand">
-            <a href="${pageContext.request.contextPath}/HomeServlet">KeyForTool</a>
-        </div>
-        <nav aria-label="Navigazione principale">
-            <ul>
-                <li><a href="${pageContext.request.contextPath}/HomeServlet">Home</a></li>
-                <li><a href="${pageContext.request.contextPath}/ElencoProdotti">Catalogo</a></li>
-                <li><a href="${pageContext.request.contextPath}/Carrello">Carrello</a></li>
-            </ul>
-        </nav>
-    </header>
+    
+    <jsp:include page="/WEB-INF/view/header.jsp" />
 
     <main class="auth-container">
         <section aria-labelledby="login-heading">
@@ -54,8 +44,7 @@
         </section>
     </main>
 
-    <footer>
-        <p>KeyForTool - Chiavi di attivazione software</p>
-    </footer>
+    <jsp:include page="/WEB-INF/view/footer.jsp" />
+    
 </body>
 </html>

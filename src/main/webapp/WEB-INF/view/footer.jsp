@@ -1,16 +1,21 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: neuge
-  Date: 01/10/2026
-  Time: 19:22
-  To change this template use File | Settings | File Templates.
---%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<html>
-<head>
-    <title>Title</title>
-</head>
-<body>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <strong>KeyForTool</strong>
+            <p>Chiavi di attivazione digitali</p>
+        </div>
 
-</body>
-</html>
+        <nav class="footer-links" aria-label="Link utili">
+            <ul>
+                <li><a href="${pageContext.request.contextPath}/HomeServlet">Home</a></li>
+                <li><a href="${pageContext.request.contextPath}/ElencoProdotti">Catalogo</a></li>
+                <li><a href="${pageContext.request.contextPath}/Carrello">Carrello</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 KeyForTool - Tutti i diritti riservati.</p>
+    </div>
+</footer>
