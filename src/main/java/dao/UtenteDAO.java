@@ -62,7 +62,30 @@ public class UtenteDAO {
 
         return salvataggioCompletato;
     }
+    
+	public boolean emailEsistente(String email) {
+        boolean exists = false;
+        String query = "SELECT email FROM utente WHERE email = ?";
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(query)) {
+             
+            preparedStatement.setString(1, email);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    exists = true;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Errore durante la verifica dell'email: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return exists;
 
 
+	}
 }
 
