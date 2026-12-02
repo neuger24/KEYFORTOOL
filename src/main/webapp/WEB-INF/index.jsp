@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>index</title>
+    <title>go back to home</title>
 </head>
 <body>
 <% response.sendRedirect(request.getContextPath() + "/HomeServlet"); %>
