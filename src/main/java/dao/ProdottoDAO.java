@@ -158,7 +158,7 @@ public class ProdottoDAO {
     }
 
     public void salvaProdotto(Prodotto p) {
-        String query = "INSERT INTO prodotti (nome_p, tipo, descrizione, foto, prezzo, disponibile) VALUES (?, ?, ?, ?, ?, ?)";
+        String query = "INSERT INTO prodotto (nome_p, tipo, descrizione, foto, prezzo, disponibile) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (java.sql.Connection con = DBConnection.getConnection();
              java.sql.PreparedStatement ps = con.prepareStatement(query)) {
@@ -179,7 +179,7 @@ public class ProdottoDAO {
     }
 
     public void modificaProdotto(Prodotto p) {
-        String query = "UPDATE prodotti SET nome_p = ?, tipo = ?, descrizione = ?, foto = ?, prezzo = ?, disponibile = ? WHERE id_prodotto = ?";
+        String query = "UPDATE prodotto SET nome_p = ?, tipo = ?, descrizione = ?, foto = ?, prezzo = ?, disponibile = ? WHERE id_prodotto = ?";
 
         try (java.sql.Connection con = DBConnection.getConnection();
              java.sql.PreparedStatement ps = con.prepareStatement(query)) {
@@ -199,7 +199,7 @@ public class ProdottoDAO {
     }
 
     public void eliminaProdotto(int id_prodotto) {
-        String query = "DELETE FROM prodotti WHERE id_prodotto = ?";
+        String query = "DELETE FROM prodotto WHERE id_prodotto = ?";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(query)) {
 
@@ -239,7 +239,7 @@ public class ProdottoDAO {
 
     public int contaProdottiFiltrati(String[] categorie, String prezzoMax, String searchQuery) {
         int totale = 0;
-        StringBuilder query = new StringBuilder("SELECT COUNT(*) FROM prodotti WHERE 1=1");
+        StringBuilder query = new StringBuilder("SELECT COUNT(*) FROM prodotto WHERE 1=1");
 
         if (categorie != null && categorie.length > 0) {
             query.append(" AND tipo IN (");

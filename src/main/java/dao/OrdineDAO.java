@@ -7,6 +7,9 @@ import util.DBConnection;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import model.Carrello;
+import model.ElementoCarrello;
+
 
 //gestiamo anche ElementiDAO
 public class OrdineDAO {
@@ -70,7 +73,78 @@ public class OrdineDAO {
         return LOrdini;
     }
 
+    public int salvaOrdineDaCarrello(int idCliente, Carrello carrello) throws SQLException {
+        if (carrello == null || carrello.isVuoto()) {
+            throw new IllegalArgumentException("Il carrello è vuoto.");
+        }
 
+        String insertOrdineSQL = "INSERT INTO " + NOME_TABELLA + " (id_clienteKK, data, totale) VALUES (?, ?, ?)";
+        String insertElementiSQL = "INSERT INTO " + NOME_S_TABELLA + " (id_prodottoK, id_ordineK, n_elementi, tot_parziale) VALUES (?, ?, ?, ?)";
+
+        Connection connection = null;
+        try {
+            connection = DBConnection.getConnection();
+            connection.setAutoCommit(false);
+
+            int idOrdineGenerato = -1;
+
+            // 1. Inserimento della testata dell'ordine
+            try (PreparedStatement psOrdine = connection.prepareStatement(insertOrdineSQL, Statement.RETURN_GENERATED_KEYS)) {
+                psOrdine.setInt(1, idCliente);
+                psOrdine.setDate(2, new java.sql.Date(System.currentTimeMillis()));
+                psOrdine.setDouble(3, carrello.getTotale());
+
+                int righeOrdine = psOrdine.executeUpdate();
+                if (righeOrdine == 0) {
+                    throw new SQLException("Creazione ordine fallita, nessuna riga inserita.");
+                }
+
+                try (ResultSet generatedKeys = psOrdine.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        idOrdineGenerato = generatedKeys.getInt(1);
+                    } else {
+                        throw new SQLException("Creazione ordine fallita, nessun ID generato.");
+                    }
+                }
+            }
+
+            // 2. Inserimento delle righe d'ordine (congela prezzo e quantità)
+            try (PreparedStatement psElementi = connection.prepareStatement(insertElementiSQL)) {
+                for (ElementoCarrello item : carrello.getElementi()) {
+                    psElementi.setInt(1, item.getProdotto().getId_prodotto());
+                    psElementi.setInt(2, idOrdineGenerato);
+                    psElementi.setInt(3, item.getQuantita());
+                    psElementi.setDouble(4, item.getSubtotale());
+                    psElementi.addBatch();
+                }
+                psElementi.executeBatch();
+            }
+
+            // 3. Conferma della transazione
+            connection.commit();
+            return idOrdineGenerato;
+
+        } catch (SQLException e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackEx) {
+                    rollbackEx.addSuppressed(e);
+                    throw rollbackEx;
+                }
+            }
+            throw e;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(true);
+                    connection.close();
+                } catch (SQLException closeEx) {
+                    closeEx.printStackTrace();
+                }
+            }
+        }
+    }
 
 
 }
